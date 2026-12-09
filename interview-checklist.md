@@ -44,3 +44,24 @@ Module 1.
 6.
 7.It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
 8.The call_gemini() function that connects FinnacleDesk to Google's Gemini API. It retries when Gemini is busy (up to 3 attempts with exponential backoff), reports real token counts for cost tracking, and keeps the API key secure. When handler.py receives a question, it calls call_gemini(message_text, system_instruction). Inside, a nested function decorated with @retry builds a Gemini client and calls generate_content(). On success, it extracts the reply text and token counts from the response. On failure after 3 retries, it raises GeminiAPIError so the handler can show a friendly message. The function measures wall-clock time including all retries and returns a dictionary with reply, usage_metadata, and duration.
+
+Module 2
+
+1.
+2. The AI's answers are verified from the rule handbook given in the folder. 
+3.
+4.
+5.
+6. The data structures used are :
+The handbook search - Vectors compared by similarity; the best k kept (top-k) | Finds meaning, not matching words.
+The rule-ID check - A set of the IDs the search returned | Membership is checked in one step, however many rules there are
+
+7.
+8. What we built: Three functions that implement retrieval-augmented generation (RAG) over the FinWorks Finance handbook. The desk now answers from company policy instead of Gemini's memory, and it cites only real sources.
+How it works in plain words:
+
+split_into_rules() takes the handbook markdown and finds each rule by its heading (like ### FIN-001 Meals). It extracts the rule ID, title, and body text (stopping at the next heading so rules don't overlap), then packages each as a dict with full_content ready for embedding.
+
+search() turns your question into a vector (a list of numbers representing its meaning) using Gemini's embedding model, then asks ChromaDB "which handbook passages are closest by meaning?" It returns the top 5, each with a score from 0 (unrelated) to 1 (identical meaning). The score is 1 - cosine_distance — cosine distance measures the angle between two vectors, so small distance = similar meaning.
+
+found_rule_ids() looks at Gemini's reply and extracts all rule IDs it mentions (like FIN-001, HR-017, FIN-099). Then it filters this list to keep only IDs that the search actually found. This prevents hallucinations: if Gemini invents FIN-099 or mentions HR-017 (which wasn't in the search results), those IDs won't appear as citations.
