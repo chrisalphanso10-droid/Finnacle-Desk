@@ -35,11 +35,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+Module 1.
+1. We built the basic layout of the web and chat page along with the interaction with the agent. There are so many parts because if there is any error or mistake then we can easily correct it by just correcting that part rather than entire module.
 2.
 3.
-4.
-5.
+4. It gives us three attempts and a timeout for it. It checks the connectivity. 
+5. All the financial related questions to the chat and we get replies for it.
 6.
-7.
-8.
+7.It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
+8.The call_gemini() function that connects FinnacleDesk to Google's Gemini API. It retries when Gemini is busy (up to 3 attempts with exponential backoff), reports real token counts for cost tracking, and keeps the API key secure. When handler.py receives a question, it calls call_gemini(message_text, system_instruction). Inside, a nested function decorated with @retry builds a Gemini client and calls generate_content(). On success, it extracts the reply text and token counts from the response. On failure after 3 retries, it raises GeminiAPIError so the handler can show a friendly message. The function measures wall-clock time including all retries and returns a dictionary with reply, usage_metadata, and duration.
