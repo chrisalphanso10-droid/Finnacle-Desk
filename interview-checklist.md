@@ -110,3 +110,14 @@ Model thinks: "I need to search the handbook" → requests search_handbook tool
 Desk acts: Calls MCP server's search_handbook with the question
 Model thinks again: Sees results (FIN-001 passage) → "The limit for Grade 3 is ₹2,500 (FIN-001)"
 Done: Returns answer with citations
+
+Module 4
+
+1.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
