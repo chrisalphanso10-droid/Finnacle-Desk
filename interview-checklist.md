@@ -65,3 +65,15 @@ split_into_rules() takes the handbook markdown and finds each rule by its headin
 search() turns your question into a vector (a list of numbers representing its meaning) using Gemini's embedding model, then asks ChromaDB "which handbook passages are closest by meaning?" It returns the top 5, each with a score from 0 (unrelated) to 1 (identical meaning). The score is 1 - cosine_distance — cosine distance measures the angle between two vectors, so small distance = similar meaning.
 
 found_rule_ids() looks at Gemini's reply and extracts all rule IDs it mentions (like FIN-001, HR-017, FIN-099). Then it filters this list to keep only IDs that the search actually found. This prevents hallucinations: if Gemini invents FIN-099 or mentions HR-017 (which wasn't in the search results), those IDs won't appear as citations.
+
+Module 3a
+
+1. We built an mcp server for our system for sorting the claims.It has server.py the main server file
+along with init.py and main.py. Also two data files employees.csv and expense_claims.csv. Different parts are used in order to make it effecient for the agent to perform tasks.
+2.
+3. The agent is not allowed to log every call, only the standard error calls are logged. No input is taken by the asker. 
+4.
+5. Made up data and all the parameters from the data files. No .env file is shown as the API keys should be kept private.
+6.
+7.  It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
+8. We built an MCP server that sorts the the claims of the user.
