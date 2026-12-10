@@ -115,9 +115,9 @@ Module 4
 
 1.
 2.
-3.
+3. The agent is not allowed to file the same receipt again and it is enforced by duplicate checking.
 4.
 5.
-6.
-7.
-8.
+6. A decision table, read from a file	A limit changes without a code change ,it is used in the rule card.A set of (vendor, date) pairs from the employee's earlier claims	Each duplicate check is one lookup, however many claims there are, in the duplicate check.
+7. t costs 3 tokens and takes 3 seconds (maximum) to reply to a query.
+8. We built a receipt checker and reviewer to check the duplicates and send to maganer for review if any fault is found.
