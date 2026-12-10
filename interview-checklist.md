@@ -42,8 +42,8 @@ Module 1.
 4. It gives us three attempts and a timeout for it. It checks the connectivity. 
 5. All the financial related questions to the chat and we get replies for it.
 6.
-7.It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
-8.The call_gemini() function that connects FinnacleDesk to Google's Gemini API. It retries when Gemini is busy (up to 3 attempts with exponential backoff), reports real token counts for cost tracking, and keeps the API key secure. When handler.py receives a question, it calls call_gemini(message_text, system_instruction). Inside, a nested function decorated with @retry builds a Gemini client and calls generate_content(). On success, it extracts the reply text and token counts from the response. On failure after 3 retries, it raises GeminiAPIError so the handler can show a friendly message. The function measures wall-clock time including all retries and returns a dictionary with reply, usage_metadata, and duration.
+7. It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
+8. The call_gemini() function that connects FinnacleDesk to Google's Gemini API. It retries when Gemini is busy (up to 3 attempts with exponential backoff), reports real token counts for cost tracking, and keeps the API key secure. When handler.py receives a question, it calls call_gemini(message_text, system_instruction). Inside, a nested function decorated with @retry builds a Gemini client and calls generate_content(). On success, it extracts the reply text and token counts from the response. On failure after 3 retries, it raises GeminiAPIError so the handler can show a friendly message. The function measures wall-clock time including all retries and returns a dictionary with reply, usage_metadata, and duration.
 
 Module 2
 
@@ -56,7 +56,7 @@ Module 2
 The handbook search - Vectors compared by similarity; the best k kept (top-k) | Finds meaning, not matching words.
 The rule-ID check - A set of the IDs the search returned | Membership is checked in one step, however many rules there are
 
-7.
+7. It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
 8. What we built: Three functions that implement retrieval-augmented generation (RAG) over the FinWorks Finance handbook. The desk now answers from company policy instead of Gemini's memory, and it cites only real sources.
 How it works in plain words:
 
