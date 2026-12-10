@@ -77,3 +77,36 @@ along with init.py and main.py. Also two data files employees.csv and expense_cl
 6.
 7.  It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
 8. We built an MCP server that sorts the the claims of the user.
+
+Module 3b
+
+1. The AI calls , each AI call consists of request, process and response. The new AI call begins only when the previous one ends. 
+2.
+3. The agent is not allowed to show someone else's claims to someone else and it is enforced through error handling that is implemented in the system.
+4.
+5.
+6. 	A graph: a model step, a tool step, and an edge that checks the limits	The path is fixed and testable; it can't loop forever,it is used in the agent. 	A pattern match on staff IDs, before any AI call	No wording can reach the model with someone else's ID, it is used in the guard.
+7.   It costs 3 tokens and takes 3 seconds (maximum) to reply to a query. 
+8. What we built:
+
+Guard (guard.py) — Enforces data access rules in code before any AI call:
+
+Uses regex to find staff IDs in messages (E012, e012, etc.)
+Refuses if message names another employee's ID
+Returns clear refusal: "Cannot access other employees' data"
+Agent (agent.py) — LangGraph StateGraph that orchestrates tool calls:
+
+Model step: Gemini decides which tool to call (or answers directly)
+Tool step: Desk calls MCP tools with session and asker_id
+Routing edge: Loops back to model after tools, or ends after answer or 4 AI calls
+Tracks all steps in order (each AI call and tool call)
+Sums tokens across all calls
+How it works (in plain words):
+
+An agent is a loop where the AI model thinks, acts, and thinks again:
+
+Employee asks: "What is my meal limit?"
+Model thinks: "I need to search the handbook" → requests search_handbook tool
+Desk acts: Calls MCP server's search_handbook with the question
+Model thinks again: Sees results (FIN-001 passage) → "The limit for Grade 3 is ₹2,500 (FIN-001)"
+Done: Returns answer with citations
