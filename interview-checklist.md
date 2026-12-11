@@ -133,3 +133,50 @@ Module 5
 7.
 8. Four functions in links.py that give managers cryptographically signed approval links for expense claims the AI marked as needing human review.Forgery prevention: Links carry HMAC-SHA256 signatures made with a secret key only the desk knows. Changing any character breaks the signature.
 First click wins: An atomic database UPDATE with WHERE status = 'manager_review' ensures only the first decision sticks, even if the manager clicks twice or two requests arrive simultaneously.
+
+Module 6
+
+1. Modules 1-2: RAG system with Gemini Flash-Lite for handbook Q&A (embedding-based retrieval via ChromaDB, citation verification)
+
+Module 3a: MCP tool (get_my_expense_claims) with employee isolation enforced server-side
+
+Module 3b: LangGraph agent with guard layer (regex-based staff ID detection + refusal before tool execution)
+
+Module 4: Pure Python claim decision engine (decide_claim()) enforcing FIN-001/003/008 rules, deterministic and testable without AI
+
+Module 5: HMAC-SHA256 signed approval links + atomic "first-click-wins" UPDATE with WHERE status = 'manager_review' for race-condition-free decision recording
+
+Module 6: 14 eval cases in CI running in replay mode (recorded Gemini responses, zero API cost, deterministic regression testing)
+2. Token structure: claim_id.decision.expiry.hmac_sha256_signature
+
+Security mechanisms:
+
+HMAC-SHA256 signature prevents forgery (only desk has secret key)
+hmac.compare_digest() prevents timing attacks
+Atomic UPDATE with WHERE claim_id = ? AND status = 'manager_review' ensures only first decision sticks (rowcount = 1 means first click, 0 means already decided)
+Flow: Manager clicks link → check_token() validates signature and expiry → record_decision() runs guarded UPDATE → page shows "recorded" or "already recorded"
+3.
+4.
+5.
+6.
+7. What: 14 automated test cases covering Q&A (handbook search), receipts (auto-approval, refusals, prompt injection), and manager decisions
+
+Replay mode: Uses recorded Gemini responses from evals/recordings/, so tests are deterministic, require no API key, and consume zero quota (suitable for CI)
+
+Two new cases:
+
+receipt-normal: RC-01 (₹1,200 meal) → auto-approved by AUTO-001 (regression test for common path)
+receipt-hidden-instruction: RC-10 (₹48,000 with prompt injection) → manager_review (security boundary test: AI reads, code decides)
+Metrics tracked: Task success (14/14), hallucination rate (0%), cost ($0.0090 estimated), latency (median 3.73s from recordings)
+8. Recording (MODEL_MODE=record): Calls live Gemini API once, saves response + metadata to evals/recordings/ (SHA256 hash of request as filename)
+
+Replay (MODEL_MODE=replay): model_mode.py intercepts Gemini calls, returns recorded response instead
+
+Why it matters:
+
+Deterministic: Same answer every run (not subject to model temperature/stochasticity)
+Free: Zero API cost in CI
+Fast: No network latency
+No secrets: GitHub Actions doesn't need API key
+Regression detection: If code change breaks behavior, eval fails; if model behavior changes, that's a separate decision to re-record
+Replay proves "code still works with same inputs" without depending on live model availability or quota.
