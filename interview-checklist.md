@@ -121,3 +121,15 @@ Module 4
 6. A decision table, read from a file	A limit changes without a code change ,it is used in the rule card.A set of (vendor, date) pairs from the employee's earlier claims	Each duplicate check is one lookup, however many claims there are, in the duplicate check.
 7. t costs 3 tokens and takes 3 seconds (maximum) to reply to a query.
 8. We built a receipt checker and reviewer to check the duplicates and send to maganer for review if any fault is found.
+
+Module 5
+
+1.
+2.
+3. Not allowed to forge or alter approved claims.sign() creates HMAC-SHA256 signatures using the secret key in approval.keymake_token() builds tokens with the signature covering claim_id, decision, and expiry check_token() validates form, recomputes the signature, and compares using hmac.compare_digest() (constant-time comparison prevents timing attacks).Changing any character breaks the signature.
+4.
+5.
+6. 	A state machine: waiting, then approved or rejected	No claim can skip a step or go back, used in the claim's life.One conditional update, with a signature (a hash) on the link	The first click wins; a changed link is refused,used only once.
+7.
+8. Four functions in links.py that give managers cryptographically signed approval links for expense claims the AI marked as needing human review.Forgery prevention: Links carry HMAC-SHA256 signatures made with a secret key only the desk knows. Changing any character breaks the signature.
+First click wins: An atomic database UPDATE with WHERE status = 'manager_review' ensures only the first decision sticks, even if the manager clicks twice or two requests arrive simultaneously.
